@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% if movie %}{{ movie.title }}{% else %}Search{% endif %} | Netflix Analytics</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+
+<header class="navbar">
+
+    <a href="{{ url_for('home') }}" class="logo">NETFLIX<span>.</span></a>
+
+    <button class="menu-btn" onclick="toggleMenu()">☰</button>
+
+    <nav id="navMenu">
+        <a href="{{ url_for('home') }}#home">Home</a>
+        <a href="{{ url_for('home') }}#dashboard">Dashboard</a>
+        <a href="{{ url_for('browse', content_type='movies') }}#browse">Movies</a>
+        <a href="{{ url_for('browse', content_type='tvshows') }}#browse">TV Shows</a>
+        <a href="{{ url_for('home') }}#analytics">Analytics</a>
+        <a href="{{ url_for('home') }}#indian">Indian Content</a>
+    </nav>
+
+    <div class="active-users" id="activeUsers" title="People currently online on this site">
+        <span class="au-dot"></span>
+        <span class="au-count">1</span>
+        <span class="au-label">online active user</span>
+    </div>
+
+    <a href="{{ url_for('home') }}#search" class="nav-search">Search</a>
+
+</header>
+
+
+<section class="section search-page">
+
+    <div class="section-heading">
+        <div>
+            <p class="subheading">SEARCH</p>
+            <h2>Search Results</h2>
+            <p class="muted">
+                {% if not_found %}
+                    No results for "{{ query }}".
+                {% else %}
+                    {{ total_matches }} result{{ "s" if total_matches != 1 }} for "{{ query }}".
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <form action="{{ url_for('search') }}" method="GET" class="search-form">
+        <input
+            type="text"
+            name="movie"
+            value="{{ query }}"
+            placeholder="Search for a movie or TV show..."
+            required
+            autocomplete="off"
+        >
+        <button type="submit">Search</button>
+    </form>
+
+
+    {% if not_found %}
+
+        <div class="message error">
+            No matching title found. Try another search.
+        </div>
+
+    {% else %}
+
+        <div class="movie-result">
+
+            <div class="result-label">BEST MATCH</div>
+
+            <h2>{{ movie.title }}</h2>
+
+            <div class="movie-tags">
+                <span>{{ movie.type }}</span>
+                <span>{{ movie.release_year }}</span>
+                <span>{{ movie.rating }}</span>
+                <span>{{ movie.duration }}</span>
+            </div>
+
+            <p><b>Director:</b> {{ movie.director }}</p>
+            <p><b>Cast:</b> {{ movie.cast }}</p>
+            <p><b>Genre:</b> {{ movie.listed_in }}</p>
+            <p><b>Country:</b> {{ movie.country }}</p>
+            <p><b>Added to Netflix:</b> {{ movie.date_added }}</p>
+            <p><b>Description:</b> {{ movie.description }}</p>
+
+        </div>
+
+        {% if related %}
+
+            <h3 class="collection-heading">Other matches</h3>
+
+            <div class="related-list">
+                {% for item in related %}
+                    <a class="related-item"
+                       href="{{ url_for('search', movie=item.title) }}">
+                        <span class="related-title">{{ item.title }}</span>
+                        <span class="related-meta">{{ item.type }} · {{ item.release_year }}</span>
+                    </a>
+                {% endfor %}
+            </div>
+
+        {% endif %}
+
+    {% endif %}
+
+    <a href="{{ url_for('home') }}" class="back-link">← Back to Dashboard</a>
+
+</section>
+
+
+<footer>
+
+    <div class="footer-logo">NETFLIX<span>.</span></div>
+
+    <p>Netflix Data Analytics Dashboard</p>
+
+    <p class="footer-small">MCA Mini Project | Data Analysis &amp; Visualization</p>
+
+    <p class="copyright">© 2026 Netflix Analytics Dashboard. Educational Project.</p>
+
+</footer>
+
+
+<script>
+function toggleMenu() {
+    document.getElementById("navMenu").classList.toggle("active");
+}
+</script>
+
+<script src="{{ url_for('static', filename='js/active_users.js') }}"></script>
+
+</body>
+</html>

@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Netflix | Analytics Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+
+<header class="navbar">
+
+    <a href="{{ url_for('home') }}" class="logo">NETFLIX<span>.</span></a>
+
+    <button class="menu-btn" onclick="toggleMenu()">☰</button>
+
+    <nav id="navMenu">
+        <a href="{{ url_for('home') }}#home">Home</a>
+        <a href="{{ url_for('home') }}#dashboard">Dashboard</a>
+        <a href="{{ url_for('browse', content_type='movies') }}#browse">Movies</a>
+        <a href="{{ url_for('browse', content_type='tvshows') }}#browse">TV Shows</a>
+        <a href="{{ url_for('home') }}#analytics">Analytics</a>
+        <a href="{{ url_for('home') }}#indian">Indian Content</a>
+    </nav>
+
+    <div class="active-users" id="activeUsers" title="People currently online on this site">
+        <span class="au-dot"></span>
+        <span class="au-count">1</span>
+        <span class="au-label">online active user</span>
+    </div>
+
+    <a href="{{ url_for('home') }}#search" class="nav-search">Search</a>
+
+</header>
+
+
+<!-- HERO SECTION -->
+
+<section class="hero" id="home">
+
+    <div class="hero-content">
+
+        <p class="hero-tag">NETFLIX DATA ANALYTICS</p>
+
+        <h1>Discover the World<br>
+            of <span>Entertainment.</span>
+        </h1>
+
+        <p class="hero-description">
+            Explore movies, TV shows, content ratings,
+            countries and entertainment trends through
+            interactive data visualization.
+        </p>
+
+        <div class="hero-buttons">
+            <a href="#dashboard" class="btn-primary">Explore Dashboard</a>
+            <a href="#analytics" class="btn-secondary">View Analytics</a>
+        </div>
+
+        <div class="hero-info">
+            <span>{{ "{:,}".format(total) }} Titles</span>
+            <span>Movies &amp; TV Shows</span>
+            <span>Global Content</span>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- DASHBOARD -->
+
+<section class="section" id="dashboard">
+
+    <div class="section-heading">
+        <div>
+            <p class="subheading">OVERVIEW</p>
+            <h2>Dashboard Overview</h2>
+            <p class="muted">Get insights into the Netflix content library.</p>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-icon">🎬</div>
+            <p>Total Titles</p>
+            <h2>{{ "{:,}".format(total) }}</h2>
+            <span>Available in dataset</span>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">🎥</div>
+            <p>Total Movies</p>
+            <h2>{{ "{:,}".format(movies) }}</h2>
+            <span>Movies in library</span>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">📺</div>
+            <p>TV Shows</p>
+            <h2>{{ "{:,}".format(tvshows) }}</h2>
+            <span>Shows in library</span>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">🌍</div>
+            <p>Top Country</p>
+            <h2 class="small-value">{{ country }}</h2>
+            <span>Most represented country</span>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">⭐</div>
+            <p>Top Rating</p>
+            <h2>{{ rating }}</h2>
+            <span>Most common rating</span>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- SEARCH -->
+
+<section class="section search-section" id="search">
+
+    <div class="section-heading">
+        <div>
+            <p class="subheading">EXPLORE CONTENT</p>
+            <h2>Find Your Favourite Title</h2>
+            <p class="muted">Search movies and TV shows from the Netflix dataset.</p>
+        </div>
+    </div>
+
+    <form action="{{ url_for('search') }}" method="GET" class="search-form">
+
+        <input
+            type="text"
+            name="movie"
+            id="movieSearch"
+            list="titleSuggestions"
+            placeholder="Search for a movie or TV show..."
+            required
+            autocomplete="off"
+        >
+
+        <datalist id="titleSuggestions">
+            {% for title in titles %}
+                <option value="{{ title }}">
+            {% endfor %}
+        </datalist>
+
+        <button type="submit">Search</button>
+
+    </form>
+
+</section>
+
+
+<!-- ANALYTICS -->
+
+<section class="section" id="analytics">
+
+    <div class="section-heading">
+        <div>
+            <p class="subheading">DATA VISUALIZATION</p>
+            <h2>Netflix Analytics</h2>
+            <p class="muted">Understand content distribution and trends.</p>
+        </div>
+    </div>
+
+    <div class="charts-grid">
+
+        <div class="chart-card">
+            <h3>Movies vs TV Shows</h3>
+            <img src="{{ url_for('static', filename='images/movies_vs_tvshows.png') }}"
+                 alt="Movies vs TV Shows Chart">
+        </div>
+
+        <div class="chart-card">
+            <h3>Top 10 Countries</h3>
+            <img src="{{ url_for('static', filename='images/top_countries.png') }}"
+                 alt="Top Countries Chart">
+        </div>
+
+        <div class="chart-card">
+            <h3>Content Ratings</h3>
+            <img src="{{ url_for('static', filename='images/ratings.png') }}"
+                 alt="Ratings Chart">
+        </div>
+
+        <div class="chart-card">
+            <h3>Release Year Trends</h3>
+            <img src="{{ url_for('static', filename='images/release_year.png') }}"
+                 alt="Release Year Chart">
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- BROWSE CONTENT -->
+
+{% if content_list is not none %}
+
+<section class="section browse-section" id="browse">
+
+    <div class="section-heading">
+        <div>
+            <p class="subheading">CONTENT LIBRARY</p>
+            <h2>Explore {{ browse_label }}</h2>
+            <p class="muted">Page {{ page }} of {{ pages }}</p>
+        </div>
+    </div>
+
+    <div class="content-grid">
+
+        {% for item in content_list %}
+
+        <div class="content-card">
+
+            <div class="poster-placeholder">
+                {% if item.type == "Movie" %}🎬{% else %}📺{% endif %}
+            </div>
+
+            <div class="content-details">
+                <span class="content-type">{{ item.type }}</span>
+                <h3>{{ item.title }}</h3>
+                <p>{{ item.release_year }} · {{ item.rating }}</p>
+                <p>{{ item.listed_in }}</p>
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="pagination">
+
+        {% if page > 1 %}
+            <a class="page-btn"
+               href="{{ url_for('browse', content_type=browse_type, page=page-1) }}#browse">← Previous</a>
+        {% else %}
+            <span class="page-btn disabled">← Previous</span>
+        {% endif %}
+
+        <span class="page-info">{{ page }} / {{ pages }}</span>
+
+        {% if page < pages %}
+            <a class="page-btn"
+               href="{{ url_for('browse', content_type=browse_type, page=page+1) }}#browse">Next →</a>
+        {% else %}
+            <span class="page-btn disabled">Next →</span>
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endif %}
+
+
+<!-- INDIAN CONTENT -->
+
+<section class="section indian-section" id="indian">
+
+    <div class="section-heading">
+        <div>
+            <p class="subheading">SPECIAL COLLECTION</p>
+            <h2>Indian Content</h2>
+            <p class="muted">Explore Indian movies and TV shows.</p>
+        </div>
+    </div>
+
+    <div class="indian-buttons">
+
+        <a class="indian-btn {% if category == 'movies' %}active{% endif %}"
+           href="{{ url_for('indian_content', category='movies') }}#indian">
+            🎬 Indian Comedy Movies
+        </a>
+
+        <a class="indian-btn {% if category == 'crime' %}active{% endif %}"
+           href="{{ url_for('indian_content', category='crime') }}#indian">
+            🔍 Indian Crime Shows
+        </a>
+
+    </div>
+
+    {% if top5 is not none %}
+
+        <h3 class="collection-heading">
+            {% if category == "movies" %}
+                Latest 5 Indian Comedy Movies
+            {% else %}
+                Latest 5 Indian Crime Shows
+            {% endif %}
+        </h3>
+
+        {% if top5 %}
+
+        <div class="content-grid">
+
+            {% for item in top5 %}
+
+            <div class="content-card">
+
+                <div class="poster-placeholder">
+                    {% if item.type == "Movie" %}🎬{% else %}📺{% endif %}
+                </div>
+
+                <div class="content-details">
+                    <span class="content-type">{{ item.type }}</span>
+                    <h3>{{ item.title }}</h3>
+                    <p>{{ item.release_year }} · {{ item.rating }}</p>
+                    <p>{{ item.listed_in }}</p>
+                    <p>{{ item.duration }}</p>
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+            <div class="message">No matching content found.</div>
+
+        {% endif %}
+
+    {% endif %}
+
+</section>
+
+
+<!-- FOOTER -->
+
+<footer>
+
+    <div class="footer-logo">NETFLIX<span>.</span></div>
+
+    <p>Netflix Data Analytics Dashboard</p>
+
+    <p class="footer-small">MCA Mini Project | Data Analysis &amp; Visualization</p>
+
+    <p class="copyright">© 2026 Netflix Analytics Dashboard. Educational Project.</p>
+
+</footer>
+
+
+<script>
+function toggleMenu() {
+    document.getElementById("navMenu").classList.toggle("active");
+}
+
+// close the mobile menu after tapping a link
+document.querySelectorAll("#navMenu a").forEach(function (link) {
+    link.addEventListener("click", function () {
+        document.getElementById("navMenu").classList.remove("active");
+    });
+});
+</script>
+
+<script src="{{ url_for('static', filename='js/active_users.js') }}"></script>
+
+</body>
+</html>
